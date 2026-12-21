@@ -15,7 +15,7 @@ q = bh_fdr(p)
 sig = q < 0.05
 print("maize SNPs at FDR < 0.05: %d of %d" % (sig.sum(), len(p)))
 cc = Counter(snp.chrom[sig])
-print("by chromosome:", dict(sorted(cc.items(), key=lambda x: int(x[0]))))
+print("by chromosome:", {str(k): int(v) for k, v in sorted(cc.items(), key=lambda x: int(x[0]))})
 c4 = (snp.chrom == "4") & sig
 inv4m = c4 & (snp.pos >= 171_771_502) & (snp.pos < 185_951_149)
 print("chromosome 4: %d significant SNPs, of which %d (%.0f%%) lie inside inv4m (chr4:171.8-186.0 Mb)"

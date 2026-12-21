@@ -1,4 +1,5 @@
-Conditioning	SNP_genome_wide_F	SNP_genome_wide_p	SNP_chr9_120_150Mb_F	SNP_chr9_120_150Mb_p	TE_1265_F	TE_1265_p	SNP_count_matched_p
-Unconditioned	2.55	0.0005	2.31	0.001	1.19	0.068	0.001
-Mexicana introgression	0.91	0.53	0.83	0.71	1.03	0.19	0.57
-Introgression + background structure (bgPC1 + bgPC2)	0.95	0.08	0.88	0.21	1.06	0.027	0.13
+SNP_data	RDA_F	RDA_p_median	Replicates_p_below_0.05
+Original (undegraded)	2.55	0.0005	NA
+Degraded: 8-fold sampling only	2.10	0.001	20/20
+Degraded: 8-fold plus 0.20 floor (full TE-like)	2.03	0.001	20/20
+Reference: maize TE fully observed (1,265), unconditioned	1.19	0.068	NA

@@ -30,9 +30,9 @@ analysis/           genotype-environment association, figures and tables (run fr
 data/te_teosinte/   teosinte TE-insertion calls and frequency matrices (the reusable resource)
 data/te_maize/      maize TE-insertion frequency matrices
 data/metadata/      per-population climate, elevation, ancestry/introgression and sample sheets
-data/tables/        Tables 1 and 2 and the supplementary tables
+data/tables/        the supplementary tables
 data/               site lists of the 80,000 analysed SNPs (teosinte and maize)
-figures/            Figures 1 to 4 and Figures S1 to S6
+figures/            Figures 1 to 4 and Figures S1 to S7
 ```
 
 ### Upstream pipeline (scripts/teosinte, scripts/maize)
@@ -73,9 +73,11 @@ The cluster scripts read the project directory from the `PROJ` environment varia
 
 ### Analysis (analysis/)
 
-All scripts are run from the repository root (`python3 analysis/<script>.py`) and share
-`analysis/common.py` (data loaders, partial RDA with permutation test, per-locus partial
-correlation, Benjamini-Hochberg FDR, genomic inflation factor).
+The Python scripts share `analysis/common.py` (data loaders, partial RDA with permutation test,
+per-locus partial correlation, Benjamini-Hochberg FDR, genomic inflation factor), which resolves
+every data path relative to its own location, so they can be run from any directory
+(`python3 analysis/<script>.py`). The two LFMM2 scripts are run with `Rscript` and
+`run_lfmm2.sh` with `bash`; none of the three uses `common.py`.
 
 | Script | Content |
 |---|---|
@@ -84,21 +86,23 @@ correlation, Benjamini-Hochberg FDR, genomic inflation factor).
 | `03_snp_count_matched.py` | SNP RDA on random subsets matched to the TE locus count |
 | `04_snp_robustness.py` | chr9 region excluded or alone; leave-one-population-out |
 | `05_snp_peaks.py` | genomic distribution of significant SNPs; enrichment in chr9:120-150 Mb and inv4m |
-| `06_snp_noisematch.py` | noise-matched SNP control (Table S1) |
+| `06_snp_noisematch.py` | noise-matched SNP control (Table S3) |
 | `07_structure_lambda.py` | collinearity of temperature with structure; lambda_GC; structure-conditioned RDA |
-| `08_contrast_under_structure.py` | SNP versus TE contrast under matched conditioning (Table S2) |
+| `08_contrast_under_structure.py` | SNP versus TE contrast under matched conditioning (Table S4) |
 | `09_chr9_characterisation.py` | internal linkage and leading axis of the chr9 candidate region |
 | `10_chr9_annotation.py` | gene density of the chr9 region (RefGen_v4) and overlap with known inversions |
 | `11_teosinte_te_introgression.py` | TE frequencies versus the maize-ancestry gradient |
-| `12_lfmm2_teosinte.R`, `run_lfmm2.sh` | LFMM2 (LEA) of SNPs and TEs on temperature, K = 1 to 5 (Table S3) |
-| `13_maize_gea.py` | maize replication: contrast, per-locus FDR, full versus fully observed, leave-one-out, lambda_GC (Table S6) |
-| `14_maize_noisematch.py` | maize noise-matched SNP control (Table S4) |
+| `12_lfmm2_teosinte.R`, `run_lfmm2.sh` | LFMM2 (LEA) of SNPs and TEs on temperature, K = 1 to 5 (Table S5) |
+| `13_maize_gea.py` | the same analysis in sympatric maize: contrast, per-locus FDR, full versus fully observed, leave-one-out, lambda_GC (Table S8) |
+| `14_maize_noisematch.py` | maize noise-matched SNP control (Table S6) |
 | `15_maize_snp_peaks.py` | maize significant SNPs by chromosome and inside inv4m |
-| `16_lfmm2_maize.R` | maize LFMM2 (Table S5) |
+| `16_lfmm2_maize.R` | maize LFMM2 (Table S7) |
 | `17_gene_distance.py` | TE frequency by distance to the nearest gene (RefGen_v5), Figure 4 |
-| `18_figures_teosinte.py`, `19_manhattan_teosinte.py` | Figures 1 to 3, S1 and S2 |
-| `20_figures_maize.py` | Figures S3 to S6 |
-| `21_table1_teosinte.py`, `22_table2_maize.py` | Tables 1 and 2 |
+| `18_figures_teosinte.py`, `19_manhattan_teosinte.py` | Figures 2, 3, S2 and S3 |
+| `20_figures_maize.py` | Figures S4 to S7 |
+| `21_tableS1_teosinte.py`, `22_tableS2_maize.py` | Tables S1 and S2 |
+| `23_snp_pca.py` | SNP ordination of the teosinte populations and its correlation with temperature, Figure 1 |
+| `24_te_spectrum_by_population.py` | per-population TE frequency spectra and the effect of the detection threshold, Figure S1 |
 
 The gene annotations and the inversion table are downloaded into `data/annotation/` on first use.
 The LFMM2 scripts require R with the LEA package and the SNP matrices.
@@ -108,7 +112,8 @@ The LFMM2 scripts require R with the LEA package and the SNP matrices.
 - `te_hierarchy.txt`: the TE hierarchy used by PoPoolationTE2 (1,477 library sequences, 23
   families, 8 orders; family = order_superfamily).
 - `te_teosinte/hilo.teinsertions`, `te_maize/maize.teinsertions`: PoPoolationTE2 insertion calls
-  (sample index, chromosome, position, family, order, support, strand, frequency);
+  (sample index, chromosome, position, a "." placeholder, family, order, support, strand,
+  frequency);
   `pop_order.txt` in each directory maps the sample index to the population pool.
 - `te_teosinte/te_freq_matrix.tsv`, `te_maize/te_freq_matrix.tsv`: polymorphic TE insertions
   (2,871 teosinte, 3,352 maize) with per-population frequencies, number of populations in which
@@ -119,15 +124,20 @@ The LFMM2 scripts require R with the LEA package and the SNP matrices.
 - `metadata/`: `climate_table_hilo.tsv` (WorldClim bio1 to bio19), `elevation_srtm30m.tsv`,
   `maize_ancestry_perpop.tsv`, `mexicana_ancestry_maize_perpop.tsv`,
   `sample_sheet_hilo_mexicana.tsv`, `sample_sheet_hilo_maize.tsv`.
-- `tables/`: `Table1_population_metadata.tsv`, `Table2_maize_population_metadata.tsv` and
-  `TableS1.tsv` to `TableS6.tsv` (captions in `tables/supplementary_tables.md`).
+- `tables/`: `TableS1_population_metadata.tsv`, `TableS2_maize_population_metadata.tsv` and
+  `TableS3.tsv` to `TableS8.tsv` (captions in `tables/supplementary_tables.md`).
 
 ## Software
 
-conda environment (`scripts/teosinte/environment.yml`): SRA Toolkit 3.4.1, fastp 1.3.5,
-FastQC 0.12.1, MultiQC 1.35, BWA 0.7.19, SAMtools 1.23.1, BEDTools 2.31.1, PoPoolationTE2
-1.10.04, EDTA 1.8.5 (TE library), R 4.3.3 (LEA 3.14, terra, geodata, data.table), Python 3
-(NumPy, SciPy, Matplotlib).
+conda environment (`scripts/teosinte/environment.yml`): SRA Toolkit 3.4.1, Entrez Direct,
+fastp 1.3.5, FastQC 0.12.1, MultiQC 1.35, BWA 0.7.19, SAMtools 1.23.1, BEDTools 2.31.1,
+OpenJDK, R 4.3.3 (LEA 3.14, data.table, vegan).
+
+Installed separately, outside that environment: PoPoolationTE2 1.10.04, whose `popte2.jar` the
+cluster scripts expect at `tools/popte2.jar` and run with the OpenJDK from the environment;
+EDTA 1.8.5, the source of the MTEC TE library; the R packages terra and geodata used by
+`03_extract_climate.R`; and Python 3 with NumPy, SciPy and Matplotlib for everything in
+`analysis/`.
 
 ## Citation
 

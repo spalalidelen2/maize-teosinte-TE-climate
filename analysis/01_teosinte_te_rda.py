@@ -44,7 +44,7 @@ from common import read_tsv, DATA
 pall = perlocus_p(te.Y, bio1, A)
 top = np.argsort(pall)[:20]
 print("  per-locus partial correlation (bio1 | ancestry), top 20: nDetected =",
-      dict(sorted(Counter(te.nDetected[top]).items())))
+      dict(sorted(Counter(int(v) for v in te.nDetected[top]).items())))
 gea = DATA / "te_teosinte" / "gea_results.tsv"
 if gea.exists():
     h, rows = read_tsv(gea)

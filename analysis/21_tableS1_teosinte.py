@@ -1,4 +1,4 @@
-"""Table 1: sampling localities and summary statistics of the 17 teosinte
+"""Table S1: sampling localities and summary statistics of the 17 teosinte
 (Zea mays ssp. mexicana) populations.
 
 n and pooled coverage are taken from the sample sheet (one row per sequencing
@@ -23,7 +23,7 @@ clim = climate()
 anc = teosinte_ancestry()
 elev = elevation()
 pops = sorted(runs, key=lambda p: (clim[p]["bio1"], p))   # ties broken by name
-out = TABLES / "Table1_population_metadata.tsv"
+out = TABLES / "TableS1_population_metadata.tsv"
 with open(out, "w") as o:
     o.write("Population\tLatitude\tLongitude\tElevation_m\tn\tPooled_cov_x\tbio1_MAT_C\tbio12_precip_mm\tMaize_ancestry\n")
     for p in pops:

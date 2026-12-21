@@ -22,7 +22,7 @@ q = bh_fdr(p)
 sig = q < 0.05
 print("SNPs significant at FDR < 0.05: %d of %d" % (sig.sum(), len(p)))
 cc = Counter(snp.chrom[sig])
-print("by chromosome:", dict(sorted(cc.items(), key=lambda x: int(x[0]))))
+print("by chromosome:", {str(k): int(v) for k, v in sorted(cc.items(), key=lambda x: int(x[0]))})
 
 W = 5_000_000
 cnt, sigcnt = Counter(), Counter()

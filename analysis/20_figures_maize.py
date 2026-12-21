@@ -1,5 +1,5 @@
-"""Maize supplementary figures: Fig. S3 (TE resource), Fig. S4 (RDA framework),
-Fig. S5 (QQ plot) and Fig. S6 (Manhattan plot)."""
+"""Maize supplementary figures: Fig. S4 (TE resource), Fig. S5 (RDA framework),
+Fig. S6 (QQ plot) and Fig. S7 (Manhattan plot)."""
 from collections import Counter
 import numpy as np
 import matplotlib
@@ -19,7 +19,7 @@ Ysnp = snp.reorder(pops)
 bio1 = np.array([clim[p]["bio1"] for p in pops])
 anc = np.array([intro[p][1] for p in pops])
 
-# Fig. S3: maize TE resource
+# Fig. S4: maize TE resource
 oc = Counter(te.order)
 ords = ["LTR", "DNA", "MITE", "LINE"]
 vals = [oc.get(o, 0) for o in ords]
@@ -35,14 +35,14 @@ a2.set_xlabel("Mean population frequency")
 a2.set_ylabel("Insertions")
 a2.set_title("B", loc="left", fontweight="bold")
 plt.tight_layout()
-plt.savefig(FIGURES / "FigS3_maize_TE_landscape.png", bbox_inches="tight")
+plt.savefig(FIGURES / "FigS4_maize_TE_landscape.png", bbox_inches="tight")
 plt.close()
 
-# Fig. S4: RDA framework (unconditioned)
+# Fig. S5: RDA framework (unconditioned)
 tests = [("SNP~introg\n(pos.control)", rda1(Ysnp, anc, None)[1]),
          ("SNP~temp", rda1(Ysnp, bio1, None)[1]),
          ("TE~temp", rda1(Yte, bio1, None)[1])]
-print("RDA p-values shown in Fig. S4B:", [(t[0].split("\n")[0], round(t[1], 4)) for t in tests])
+print("RDA p-values shown in Fig. S5B:", [(t[0].split("\n")[0], round(t[1], 4)) for t in tests])
 Xs = Ysnp - Ysnp.mean(0)
 xr = bio1 - bio1.mean()
 B = (xr @ Xs) / (xr @ xr)
@@ -50,7 +50,7 @@ rda1_score = (np.outer(xr, B) @ B) / (np.linalg.norm(B) + 1e-9)
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.4, 3.6))
 a1.scatter(rda1_score, bio1, c=bio1, cmap="coolwarm", s=80, edgecolor="k", lw=0.5)
 a1.set_xlabel("RDA1 (SNP constrained by temperature)")
-a1.set_ylabel("Mean annual temperature (C)")
+a1.set_ylabel("Mean annual temperature (°C)")
 a1.set_title("A", loc="left", fontweight="bold")
 a2.bar(range(3), [-np.log10(t[1]) for t in tests], color=["#7f8c8d", "#c0392b", "#2c7fb8"], edgecolor="k", lw=0.5)
 a2.axhline(-np.log10(0.05), ls="--", c="k", lw=0.8)
@@ -64,10 +64,10 @@ for i, t in enumerate(tests):
 a2.text(-0.42, -np.log10(0.05) + 0.04, "p=0.05", fontsize=8, ha="left")
 a2.set_ylim(0, a2.get_ylim()[1] * 1.08)
 plt.tight_layout()
-plt.savefig(FIGURES / "FigS4_maize_RDA_framework.png", bbox_inches="tight")
+plt.savefig(FIGURES / "FigS5_maize_RDA_framework.png", bbox_inches="tight")
 plt.close()
 
-# Fig. S5: QQ plot (unconditioned per-locus correlation with temperature)
+# Fig. S6: QQ plot (unconditioned per-locus correlation with temperature)
 ps = perlocus_p(Ysnp, bio1, None)
 pt = perlocus_p(Yte, bio1, None)
 print("lambda_GC (unconditioned): SNP %.2f, TE %.2f" % (lambda_gc(ps), lambda_gc(pt)))
@@ -90,10 +90,10 @@ ax.set_xlabel("Expected $-\\log_{10}(p)$")
 ax.set_ylabel("Observed $-\\log_{10}(p)$")
 ax.legend(frameon=False, fontsize=8, loc="upper left")
 plt.tight_layout()
-plt.savefig(FIGURES / "FigS5_maize_QQ.png", bbox_inches="tight")
+plt.savefig(FIGURES / "FigS6_maize_QQ.png", bbox_inches="tight")
 plt.close()
 
-# Fig. S6: Manhattan plot
+# Fig. S7: Manhattan plot
 q = bh_fdr(ps)
 sig = q < 0.05
 thr = ps[sig].max() if sig.any() else 0
@@ -121,6 +121,6 @@ ax.set_ylabel("$-\\log_{10}(p)$  maize SNP~temperature")
 ax.set_xlabel("Genomic position (B73 RefGen_V4)")
 ax.legend(frameon=False, loc="upper right")
 plt.tight_layout()
-plt.savefig(FIGURES / "FigS6_maize_manhattan.png", bbox_inches="tight")
+plt.savefig(FIGURES / "FigS7_maize_manhattan.png", bbox_inches="tight")
 plt.close()
-print("maize FDR < 0.05 SNPs: %d; written FigS3, FigS4, FigS5, FigS6" % sig.sum())
+print("maize FDR < 0.05 SNPs: %d; written FigS4, FigS5, FigS6, FigS7" % sig.sum())

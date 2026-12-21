@@ -1,6 +1,6 @@
-K	SNP_FDR_0.05	SNP_FDR_0.05_chr9_120_150Mb	SNP_GIF	TE_FDR_0.05	TE_GIF
-1	39	10	1.78	1	1.05
-2	217	161	1.81	1	1.13
-3	326	199	1.56	1	1.16
-4	370	202	1.67	1	1.17
-5	395	172	1.83	1	1.19
+SNP_data	RDA_F	RDA_p_median	Replicates_p_below_0.05	Per_locus_FDR_0.05_SNPs_median
+Original (undegraded)	1.90	0.002	NA	158
+Degraded: 10-fold sampling only	1.73	0.001	20/20	0
+Degraded: 0.20 floor only	1.81	0.001	20/20	10
+Degraded: 10-fold plus 0.20 floor (full TE-like)	1.71	0.001	20/20	0
+Reference: TE fully observed (929)	0.96	0.40	NA	0

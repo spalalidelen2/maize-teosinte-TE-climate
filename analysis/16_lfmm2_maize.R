@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Latent-factor mixed models (LFMM2, R package LEA) of maize SNP and TE
 # frequencies on mean annual temperature, K = 1..5, genomic-control
-# calibration (Table S5).  Same procedure as analysis/12_lfmm2_teosinte.R.
+# calibration (Table S7).  Same procedure as analysis/12_lfmm2_teosinte.R.
 #
 # Run from the repository root:  Rscript analysis/16_lfmm2_maize.R
 # Inputs: data/snp_matrix_maize.tsv, data/te_maize/te_freq_matrix.tsv,

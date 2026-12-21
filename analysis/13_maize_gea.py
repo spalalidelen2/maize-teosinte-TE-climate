@@ -3,7 +3,7 @@ maize populations, with mexicana introgression as the covariate.
 
 (1) positive control and the SNP versus TE contrast under three conditioning
 schemes (unconditioned; introgression; introgression + background structure),
-including count-matched SNP subsets (Table S6); (2) per-locus TE tests (FDR);
+including count-matched SNP subsets (Table S8); (2) per-locus TE tests (FDR);
 (3) the full versus fully observed TE sets; (4) leave-one-population-out
 robustness of the one nominally significant TE test; (5) genomic inflation of
 the per-SNP temperature test.
@@ -74,8 +74,8 @@ for i in range(n):
     keep = np.array([j for j in range(n) if j != i])
     res.append((pops[i], rda1(Yte[keep], bio1[keep], Z[keep], nperm=1999, seed=5 + i)[1]))
 res.sort(key=lambda z: -z[1])
-print("    populations whose removal weakens the test most:")
-for pop, pv in res[:4]:
+print("    populations whose removal makes the test non-significant:")
+for pop, pv in [z for z in res if z[1] > 0.05]:
     print("      without %-18s p = %.4f" % (pop, pv))
 
 print("\n(5) genomic inflation lambda_GC of the per-SNP temperature test")

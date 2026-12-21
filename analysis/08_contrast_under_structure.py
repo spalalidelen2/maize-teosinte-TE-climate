@@ -4,7 +4,7 @@ Applies the same conditioning schemes (ancestry; ancestry + background
 structure PCs; ancestry + geography) to the genome-wide SNP matrix, the
 chr9:120-150 Mb SNP block, the fully observed TE insertions and count-matched
 random SNP subsets.  Background PCs are computed from SNPs outside the chr9
-block.  This is the source of Table S2.
+block.  This is the source of Table S4.
 """
 import numpy as np
 from common import SNPMatrix, TEMatrix, climate, teosinte_ancestry, env_vectors, rda1
@@ -40,6 +40,9 @@ print("-" * 100)
 for name, Z in schemes.items():
     Fa, pa = rda1(snp.Y, bio1, Z)
     Fc, pc = rda1(snp.Y[:, blk], bio1, Z)
-    Ft, pt = rda1(Yte, bio1, Z)
+    # the TE columns use 4,999 permutations, the finest resolution used in the
+    # Methods; the SNP columns use the default 1,999 and the count-matched
+    # subsets 999 (see count_matched above)
+    Ft, pt = rda1(Yte, bio1, Z, nperm=4999)
     pcm = count_matched(Z)
     print("%-26s | F=%.2f p=%.4f | F=%.2f p=%.4f | F=%.2f p=%.4f | p=%.4f" % (name, Fa, pa, Fc, pc, Ft, pt, pcm))

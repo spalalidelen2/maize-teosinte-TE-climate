@@ -1,7 +1,7 @@
 """Purifying selection: TE-insertion frequency by distance to the nearest gene.
 
 Each insertion (B73 RefGen_V5 coordinates) is assigned the distance to the
-nearest protein-coding gene from the Ensembl Plants release 57 annotation of
+nearest annotated gene from the Ensembl Plants release 57 annotation of
 Zm-B73-REFERENCE-NAM-5.0 (downloaded on first use into data/annotation/).
 Insertions are classed as genic, within 1 kb, 1-5 kb or more than 5 kb from a
 gene, and the mean population frequency of each insertion is compared between
@@ -93,7 +93,7 @@ for ax, (taxon, letter) in zip(axes, [("teosinte", "A"), ("maize", "B")]):
     print("  fully observed insertions only: %.3f (n = %d) vs %.3f (n = %d): p = %.2g"
           % (mf[c & (d < 1000)].mean(), (c & (d < 1000)).sum(), mf[c & (d >= 5000)].mean(), (c & (d >= 5000)).sum(), pc))
     data = [mf[sel(d)] for _, sel in classes]
-    bp = ax.boxplot(data, labels=[n for n, _ in classes], showfliers=False, patch_artist=True, widths=0.6)
+    bp = ax.boxplot(data, tick_labels=[n for n, _ in classes], showfliers=False, patch_artist=True, widths=0.6)
     for patch, col in zip(bp["boxes"], ["#e74c3c", "#e67e22", "#95a5a6", "#2c7fb8"]):
         patch.set_facecolor(col)
         patch.set_alpha(0.8)

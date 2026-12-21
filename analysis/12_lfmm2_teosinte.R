@@ -3,7 +3,7 @@
 # frequencies on mean annual temperature, K = 1..5 latent factors, with
 # genomic-control calibration.  Reports the genomic inflation factor (GIF),
 # the number of loci at FDR < 0.05 and, for SNPs, how many of those fall in
-# the chr9:120-150 Mb candidate region (Table S3).
+# the chr9:120-150 Mb candidate region (Table S5).
 #
 # Run from the repository root:  Rscript analysis/12_lfmm2_teosinte.R
 # Inputs: data/snp_matrix_teosinte.tsv, data/te_teosinte/te_freq_matrix.tsv,

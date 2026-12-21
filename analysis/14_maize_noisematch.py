@@ -3,7 +3,7 @@
 Degrades the maize SNP frequencies to the measurement quality of the maize TE
 calls (binomial resampling at 8-fold depth, the maize PoPoolationTE2
 subsampling target, and a 0.20 detection floor) and re-runs the unconditioned
-RDA on temperature over 20 replicates (Table S4).
+RDA on temperature over 20 replicates (Table S6).
 """
 import numpy as np
 from common import SNPMatrix, climate, rda1

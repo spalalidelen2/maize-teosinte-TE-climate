@@ -1,4 +1,4 @@
-"""Fig. S2: Manhattan plot of the per-SNP association with temperature in
+"""Fig. S3: Manhattan plot of the per-SNP association with temperature in
 teosinte (partial correlation controlling for maize ancestry)."""
 import numpy as np
 import matplotlib
@@ -38,5 +38,5 @@ ax.set_ylabel("$-\\log_{10}(p)$  SNP~temperature")
 ax.set_xlabel("Genomic position (B73 RefGen_V4)")
 ax.legend(frameon=False, loc="upper right")
 plt.tight_layout()
-plt.savefig(FIGURES / "FigS2_SNP_manhattan.png", bbox_inches="tight")
-print("FDR < 0.05 SNPs: %d (p threshold %.2g); written FigS2" % (sig.sum(), thr))
+plt.savefig(FIGURES / "FigS3_SNP_manhattan.png", bbox_inches="tight")
+print("FDR < 0.05 SNPs: %d (p threshold %.2g); written FigS3" % (sig.sum(), thr))
