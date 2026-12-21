@@ -43,7 +43,9 @@ frequencies were degraded to maize-TE measurement quality (8-fold binomial resam
 detection floor, which on an 8-fold grid leaves 0.25 as the lowest retained frequency and so matches the maize TE data) and the unconditioned RDA on temperature re-run over 20 replicates.
 
 **Table S7** (`analysis/16_lfmm2_maize.R`). LFMM2 (LEA) of the maize SNP and TE frequency
-matrices on temperature, K = 1 to 5 latent factors, genomic-control calibration.
+matrices on temperature, K = 1 to 5 latent factors, genomic-control calibration. GIF, genomic
+inflation factor; min p, the smallest p-value across loci at that K. The script writes this file
+directly.
 
 **Table S8** (`analysis/13_maize_gea.py`). Partial RDA (pseudo-F, 1,999 permutations for the tabulated columns and 999 for each count-matched subset) of
 temperature on the maize TE and SNP frequency matrices under three conditioning schemes;
