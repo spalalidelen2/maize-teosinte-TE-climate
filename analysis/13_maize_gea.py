@@ -78,7 +78,9 @@ print("    populations whose removal makes the test non-significant:")
 for pop, pv in [z for z in res if z[1] > 0.05]:
     print("      without %-18s p = %.4f" % (pop, pv))
 
-print("\n(5) genomic inflation lambda_GC of the per-SNP temperature test")
+print("\n(5) genomic inflation lambda_GC of the per-locus temperature test")
+print("    TE  bio1 | introgression:           %.3f" % lambda_gc(perlocus_p(Yte, bio1, A)))
+print("    TE  bio1 | introgression + bg:      %.3f" % lambda_gc(perlocus_p(Yte, bio1, Z)))
 print("    bio1 unconditioned:                 %.3f" % lambda_gc(perlocus_p(Ysnp, bio1, none)))
 print("    bio1 | introgression:               %.3f" % lambda_gc(perlocus_p(Ysnp, bio1, A)))
 print("    bio1 | introgression + bgPC1 + 2:   %.3f" % lambda_gc(perlocus_p(Ysnp, bio1, Z)))

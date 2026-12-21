@@ -48,6 +48,8 @@ chr9 <- (chrom == "9" & pos >= 120e6 & pos < 150e6)
 
 run_lfmm <- function(Y, label, is_snp = FALSE) {
   cat(sprintf("=== %s ===\n", label))
+  res <- data.frame(K = integer(), nsig = integer(), nsig_chr9 = integer(),
+                    gif = numeric(), min_p = numeric())
   for (K in 1:5) {
     mod <- lfmm2(input = Y, env = X, K = K)
     tst <- lfmm2.test(object = mod, input = Y, env = X, linear = TRUE, genomic.control = TRUE)
@@ -62,8 +64,24 @@ run_lfmm <- function(Y, label, is_snp = FALSE) {
     } else {
       cat(sprintf("  K=%d: GIF=%.2f  FDR<0.05=%d  min p=%.1e\n", K, gif, nsig, min(p, na.rm = TRUE)))
     }
+    res <- rbind(res, data.frame(K = K, nsig = nsig,
+                                 nsig_chr9 = if (is_snp) sum(q < 0.05 & chr9, na.rm = TRUE) else NA_integer_,
+                                 gif = gif, min_p = min(p, na.rm = TRUE)))
   }
   cat("\n")
+  res
 }
-run_lfmm(Ysnp, "teosinte SNP ~ temperature (LFMM2)", is_snp = TRUE)
-run_lfmm(Yte,  "teosinte TE (fully observed) ~ temperature (LFMM2)")
+snp_res <- run_lfmm(Ysnp, "teosinte SNP ~ temperature (LFMM2)", is_snp = TRUE)
+te_res  <- run_lfmm(Yte,  "teosinte TE (fully observed) ~ temperature (LFMM2)")
+
+## Table S5
+tab <- data.frame(K = snp_res$K,
+                  SNP_FDR_0.05 = snp_res$nsig,
+                  SNP_FDR_0.05_chr9_120_150Mb = snp_res$nsig_chr9,
+                  SNP_GIF = sprintf("%.2f", snp_res$gif),
+                  TE_FDR_0.05 = te_res$nsig,
+                  TE_GIF = sprintf("%.2f", te_res$gif),
+                  check.names = FALSE)
+out <- file.path(root, "data/tables/TableS5.tsv")
+write.table(tab, out, sep = "\t", quote = FALSE, row.names = FALSE)
+cat("written", out, "\n")

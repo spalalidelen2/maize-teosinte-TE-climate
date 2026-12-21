@@ -39,6 +39,8 @@ cat(sprintf("maize: SNP %d loci, TE %d loci, %d pops (aligned = %s)\n\n",
 
 run <- function(Y, label, snp = FALSE) {
   cat(sprintf("=== %s ===\n", label))
+  res <- data.frame(K = integer(), nsig = integer(), nsig_chr9 = integer(),
+                    gif = numeric(), min_p = numeric())
   for (K in 1:5) {
     m <- lfmm2(input = Y, env = X, K = K)
     tt <- lfmm2.test(object = m, input = Y, env = X, linear = TRUE, genomic.control = TRUE)
@@ -50,8 +52,27 @@ run <- function(Y, label, snp = FALSE) {
     } else {
       cat(sprintf("  K=%d: GIF=%.2f FDR<0.05=%d min_p=%.1e\n", K, g, ns, min(p, na.rm = TRUE)))
     }
+    res <- rbind(res, data.frame(K = K, nsig = ns,
+                                 nsig_chr9 = if (snp) sum(q < 0.05 & chr9, na.rm = TRUE) else NA_integer_,
+                                 gif = g, min_p = min(p, na.rm = TRUE)))
   }
   cat("\n")
+  res
 }
-run(Ysnp, "maize SNP ~ temperature (LFMM2)", snp = TRUE)
-run(Yte,  "maize TE (fully observed) ~ temperature (LFMM2)")
+snp_res <- run(Ysnp, "maize SNP ~ temperature (LFMM2)", snp = TRUE)
+te_res  <- run(Yte,  "maize TE (fully observed) ~ temperature (LFMM2)")
+
+## Table S7.  The TE minimum p-value is reported in the Results, so it is a
+## column here rather than console output only.
+tab <- data.frame(K = snp_res$K,
+                  SNP_FDR_0.05 = snp_res$nsig,
+                  SNP_FDR_0.05_chr9_120_150Mb = snp_res$nsig_chr9,
+                  SNP_GIF = sprintf("%.2f", snp_res$gif),
+                  SNP_min_p = sprintf("%.0e", snp_res$min_p),
+                  TE_FDR_0.05 = te_res$nsig,
+                  TE_GIF = sprintf("%.2f", te_res$gif),
+                  TE_min_p = sprintf("%.0e", te_res$min_p),
+                  check.names = FALSE)
+out <- file.path(root, "data/tables/TableS7.tsv")
+write.table(tab, out, sep = "\t", quote = FALSE, row.names = FALSE)
+cat("written", out, "\n")

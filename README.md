@@ -5,6 +5,36 @@ population-level TE-insertion polymorphisms track climate in wild teosinte (*Zea
 *mexicana*, 17 populations) and domesticated maize (*Z. mays* ssp. *mays*, 14 sympatric
 populations), benchmarked against genome-wide SNPs in an identical, structure-aware framework.
 
+## Reproducing the results
+
+The two SNP frequency matrices are derived data and are not stored here; they are rebuilt from the
+public Figshare allele frequencies, which the script downloads on first use. Everything else the
+analyses need is in the repository. From a clone:
+
+```
+# 1. environment (R, LEA and the upstream tools; the Python analyses need only NumPy, SciPy, Matplotlib)
+conda env create -f scripts/teosinte/environment.yml && conda activate maize_te
+
+# 2. rebuild the two SNP matrices exactly as analysed (about 120 MB of downloads)
+python3 scripts/shared/build_snp_matrix.py teosinte --sites data/snp_sites_teosinte.tsv
+python3 scripts/shared/build_snp_matrix.py maize    --sites data/snp_sites_maize.tsv
+
+# 3. the Python analyses, figures and Tables S1 and S2
+for f in analysis/[0-2]*.py; do python3 "$f"; done
+
+# 4. the LFMM2 analyses, which write Tables S5 and S7
+bash analysis/run_lfmm2.sh
+
+# 5. check every other supplementary table against freshly computed values
+python3 analysis/25_verify_tables.py
+```
+
+Step 2 must use `--sites`, which reproduces the analysed subsets exactly. Step 3 takes about half
+an hour in total; `04_snp_robustness.py` and `06_snp_noisematch.py` account for most of it. The
+scripts in `scripts/teosinte/` and `scripts/maize/` cover the upstream work that produced the TE
+calls on an HPC cluster and do not need to be re-run; they resolve their inputs from the
+repository when the cluster working directory is absent.
+
 ## Data sources (not redistributed here)
 
 - Whole-genome resequencing reads: NCBI BioProject PRJNA657016 (HILO project; Calfee et al. 2021).
@@ -56,7 +86,9 @@ Calls of the same TE family within 100 bp are clustered into one locus; satellit
 (knob, Cent, rDNA, subtelomere) are removed; undetected populations are scored 0; polymorphic loci
 have non-zero variance and are detected in at least two populations.
 
-The cluster scripts read the project directory from the `PROJ` environment variable (default: the current directory).
+The cluster shell scripts read the project directory from the `PROJ` environment variable (default: the
+current directory); the R and Python scripts in the same folders take it as their first argument
+instead, and fall back to the repository's own `data/` paths when that directory is absent.
 
 ### Public-data inputs (scripts/shared)
 
@@ -103,9 +135,12 @@ every data path relative to its own location, so they can be run from any direct
 | `21_tableS1_teosinte.py`, `22_tableS2_maize.py` | Tables S1 and S2 |
 | `23_snp_pca.py` | SNP ordination of the teosinte populations and its correlation with temperature, Figure 1 |
 | `24_te_spectrum_by_population.py` | per-population TE frequency spectra and the effect of the detection threshold, Figure S1 |
+| `25_verify_tables.py` | recomputes Tables S3, S4, S6 and S8 and compares them cell by cell with `data/tables/` |
 
 The gene annotations and the inversion table are downloaded into `data/annotation/` on first use.
-The LFMM2 scripts require R with the LEA package and the SNP matrices.
+The LFMM2 scripts require R with the LEA package and the two SNP matrices built in step 2 above;
+they write Tables S5 and S7. `25_verify_tables.py` recomputes the values in Tables S3, S4, S6 and
+S8 and compares them cell by cell with the files in `data/tables/`.
 
 ### Data (data/)
 

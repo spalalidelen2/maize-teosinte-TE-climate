@@ -1,6 +1,9 @@
 # Supplementary tables
 
-Values are produced by the scripts named in each caption; the tables are provided as
+Values are produced by the scripts named in each caption. Tables S1 and S2 are written by their
+scripts, Tables S5 and S7 by the two LFMM2 R scripts, and the values in Tables S3, S4, S6 and S8 can
+be re-checked against freshly computed ones with `python3 analysis/25_verify_tables.py`. The tables
+are provided as
 `TableS1_population_metadata.tsv`, `TableS2_maize_population_metadata.tsv` and
 `TableS3.tsv` to `TableS8.tsv` in this directory.
 

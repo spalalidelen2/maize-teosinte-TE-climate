@@ -81,13 +81,17 @@ for p in pops[1:]:
     common &= set(data[p])
 print("sites present in all %d populations: %d" % (len(pops), len(common)))
 
+# An explicit site list defines the subset exactly, so the polymorphism filter
+# must not be applied before it: that would drop sites the list asks for and
+# return a smaller matrix than the one the list describes, without any error.
+keep_all = args.keep_monomorphic or bool(args.sites)
 rows = []
 for key in common:
     vals = [data[p][key] for p in pops]
     mn = sum(vals) / len(vals)
-    if args.keep_monomorphic or sum((v - mn) ** 2 for v in vals) / len(vals) > 1e-9:
+    if keep_all or sum((v - mn) ** 2 for v in vals) / len(vals) > 1e-9:
         rows.append((key[0], int(key[1]), vals))
-print("sites retained: %d" % len(rows))
+print("sites retained: %d%s" % (len(rows), " (polymorphism filter not applied)" if keep_all else ""))
 rows.sort(key=lambda r: (r[0], r[1]))          # deterministic order before sampling
 
 if args.sites:
@@ -98,7 +102,11 @@ if args.sites:
             c, p = line.split()[:2]
             want.add((c, int(p)))
     rows = [r for r in rows if (r[0], r[1]) in want]
-    print("sites from %s: %d" % (args.sites, len(rows)))
+    print("sites from %s: %d of %d requested" % (args.sites, len(rows), len(want)))
+    if len(rows) != len(want):
+        raise SystemExit("site list not reproduced exactly: %d of %d sites found; "
+                         "the matrix would differ from the published one"
+                         % (len(rows), len(want)))
 elif len(rows) > args.n:
     random.seed(42)
     rows = random.sample(rows, args.n)

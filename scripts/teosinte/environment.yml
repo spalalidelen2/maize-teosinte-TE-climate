@@ -24,9 +24,9 @@ dependencies:
   - r-base=4.3.*
   - r-data.table
   - r-tidyverse
-  - r-vegan
+  - r-vegan=2.6.*
   - r-ade4
-  - bioconductor-lea       # LFMM2
+  - bioconductor-lea=3.14  # LFMM2; the version the analyses were run with
   - bioconductor-qvalue
   - r-remotes
   # utilities

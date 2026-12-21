@@ -8,17 +8,29 @@
 #   - LFMM2 (LEA) of the same matrix on climate PC1 with K = 2 latent factors;
 #     candidate loci = Benjamini-Hochberg adjusted p < 0.1
 #   Rscript scripts/teosinte/11_gea.R [project_dir]
+# From a clone the default project_dir "." resolves the inputs under data/.
 # Inputs: te_out/te_freq_matrix.tsv, ppileup/pop_order.txt,
 #         metadata/climate_table_hilo.tsv, metadata/maize_ancestry_perpop.tsv
 suppressMessages({library(data.table); library(vegan); library(LEA)})
 args <- commandArgs(trailingOnly = TRUE)
 proj <- if (length(args) >= 1) args[1] else "."
-mat <- fread(file.path(proj, "te_out/te_freq_matrix.tsv"))
-po  <- fread(file.path(proj, "ppileup/pop_order.txt"), header = FALSE)
+
+# Inputs are resolved against the HPC project layout first and the repository
+# layout second, so the script runs unchanged on the cluster working directory
+# and on a clone.  Outputs are written beside the inputs that were found.
+pick <- function(cluster, repo) {
+  a <- file.path(proj, cluster); if (file.exists(a)) return(a)
+  b <- file.path(proj, repo);    if (file.exists(b)) return(b)
+  stop(sprintf("input not found: neither %s nor %s", a, b))
+}
+mat_file <- pick("te_out/te_freq_matrix.tsv", "data/te_teosinte/te_freq_matrix.tsv")
+outdir   <- dirname(mat_file)
+mat <- fread(mat_file)
+po  <- fread(pick("ppileup/pop_order.txt", "data/te_teosinte/pop_order.txt"), header = FALSE)
 po[, pop := sub("\\.bam$", "", basename(V2))]
 popcols <- po$pop
-clim <- fread(file.path(proj, "metadata/climate_table_hilo.tsv"))
-anc  <- fread(file.path(proj, "metadata/maize_ancestry_perpop.tsv"))
+clim <- fread(pick("metadata/climate_table_hilo.tsv", "data/metadata/climate_table_hilo.tsv"))
+anc  <- fread(pick("metadata/maize_ancestry_perpop.tsv", "data/metadata/maize_ancestry_perpop.tsv"))
 clim[, population := gsub(" ", "_", population)]
 anc[,  population := gsub(" ", "_", population)]
 clim <- clim[match(popcols, population)]; anc <- anc[match(popcols, population)]
@@ -52,5 +64,5 @@ cat("candidates in both methods:", sum(cand_both, na.rm = TRUE), "\n")
 res <- mat[, .(chr, pos, family, order, nDetected)]
 res[, rda_load := load1][, lfmm_p := p][, lfmm_padj := padj]
 res[, cand_rda := cand_rda][, cand_lfmm := cand_lfmm][, cand_both := cand_both]
-fwrite(res, file.path(proj, "te_out/gea_results.tsv"), sep = "\t")
-cat("written te_out/gea_results.tsv\n")
+fwrite(res, file.path(outdir, "gea_results.tsv"), sep = "\t")
+cat("written", file.path(outdir, "gea_results.tsv"), "\n")

@@ -8,6 +8,7 @@ repository root, so they can be run from any working directory:
 from pathlib import Path
 import csv
 import numpy as np
+from decimal import Decimal, ROUND_HALF_UP
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,3 +269,28 @@ def lambda_gc(p):
     """Genomic inflation factor from a vector of p-values (1 df chi-square)."""
     chi = stats.chi2.isf(np.clip(p, 1e-300, 1), 1)
     return np.median(chi) / 0.4549364
+
+
+def fmt_p(p):
+    """Format a p-value for the supplementary tables.
+
+    Two decimals at or above 0.01, three down to 0.001 and four below that, so
+    that a small p keeps its leading significant digit without padding the
+    larger ones with meaningless zeros.
+    """
+    places = 2 if p >= 0.01 else (3 if p >= 0.001 else 4)
+    # round half away from zero on the decimal value, not on the binary one:
+    # "%.3f" % 0.0075 gives 0.007 because 0.0075 is not exactly representable
+    q = Decimal(str(float(p))).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return str(q)
+
+
+def write_table(name, header, rows):
+    """Write one supplementary table to data/tables/<name> as TSV."""
+    path = TABLES / name
+    with open(path, "w") as fh:
+        fh.write("\t".join(map(str, header)) + "\n")
+        for row in rows:
+            fh.write("\t".join(map(str, row)) + "\n")
+    print("written", path)
+    return path
